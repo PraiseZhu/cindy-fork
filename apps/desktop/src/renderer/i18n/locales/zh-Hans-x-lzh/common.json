@@ -616,6 +616,7 @@
       "modelUnavailable": "模型不可用"
     },
     "memberTokenLimit": {
+      "repairOwner": "旧限不可读。请更定其数，或去勾以除限，再存之。",
       "menuItem": "耗用上限",
       "title": "耗用上限",
       "description": "定 {{name}} 近 30 个自然日内最大 token 之耗用。默认不设限，仅计输入＋输出 token（不计缓存），不涉己用；亦及经此人转分享之调用。",

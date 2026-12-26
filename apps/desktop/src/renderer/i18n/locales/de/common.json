@@ -616,6 +616,7 @@
       "modelUnavailable": "Modell nicht verfügbar"
     },
     "memberTokenLimit": {
+      "repairOwner": "Das gespeicherte Limit konnte nicht gelesen werden. Geben Sie ein neues Limit ein oder entfernen Sie das Häkchen, um das Limit aufzuheben. Speichern Sie anschließend die Änderung.",
       "menuItem": "Nutzungslimit",
       "title": "Nutzungslimit",
       "description": "Maximale Token-Nutzung für {{name}} in den letzten 30 Kalendertagen festlegen. Standardmäßig unbegrenzt. Zählt nur Eingabe- und Ausgabe-Tokens (ohne Cache), beeinflusst die eigene Nutzung nicht und gilt auch für weitergeteilte Aufrufe dieser Person.",

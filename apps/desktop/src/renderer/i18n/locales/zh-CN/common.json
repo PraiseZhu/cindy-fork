@@ -616,6 +616,7 @@
       "modelUnavailable": "模型不可用"
     },
     "memberTokenLimit": {
+      "repairOwner": "无法读取已保存的限额。请输入新限额，或取消勾选以清除限额，然后保存。",
       "menuItem": "用量上限",
       "title": "用量上限",
       "description": "设置 {{name}} 在近 30 个自然日内的最大 token 用量。默认不限制，仅计算输入＋输出 token（不含缓存），不影响你自己的使用。也适用于经此人转分享的调用。",

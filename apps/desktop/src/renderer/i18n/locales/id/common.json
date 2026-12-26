@@ -616,6 +616,7 @@
       "modelUnavailable": "Model tidak tersedia"
     },
     "memberTokenLimit": {
+      "repairOwner": "Batas tersimpan tidak dapat dibaca. Masukkan batas baru atau hapus centang untuk menghapus batas, lalu simpan.",
       "menuItem": "Batas penggunaan",
       "title": "Batas penggunaan",
       "description": "Atur batas maksimum token untuk {{name}} selama 30 hari kalender terakhir. Tanpa batas secara default. Hanya menghitung token input + output (tidak termasuk cache), tidak memengaruhi penggunaan Anda sendiri, dan berlaku juga untuk panggilan bagikan ulang dari orang ini.",

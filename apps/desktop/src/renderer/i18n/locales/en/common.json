@@ -616,6 +616,7 @@
       "modelUnavailable": "Model unavailable"
     },
     "memberTokenLimit": {
+      "repairOwner": "Could not read your saved limit. Enter a new limit or uncheck the box to remove it, then save.",
       "menuItem": "Usage limit",
       "title": "Usage limit",
       "description": "Set a 30-calendar-day maximum token limit for {{name}}. Unlimited by default. Counts input + output tokens only (excluding cache), does not affect your own usage, and also applies to reshared calls from this person.",

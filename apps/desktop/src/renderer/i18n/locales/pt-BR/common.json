@@ -622,6 +622,7 @@
       "modelUnavailable": "Modelo indisponível"
     },
     "memberTokenLimit": {
+      "repairOwner": "Não foi possível ler o limite salvo. Insira um novo limite ou desmarque a caixa para removê-lo e salve as alterações.",
       "menuItem": "Limite de uso",
       "title": "Limite de uso",
       "description": "Defina o máximo de tokens para {{name}} nos últimos 30 dias corridos. Ilimitado por padrão. Conta apenas tokens de entrada + saída (sem cache), não afeta seu próprio uso e também se aplica a chamadas recompartilhadas por esta pessoa.",

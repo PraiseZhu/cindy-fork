@@ -622,6 +622,7 @@
       "modelUnavailable": "Modèle indisponible"
     },
     "memberTokenLimit": {
+      "repairOwner": "Impossible de lire la limite enregistrée. Saisissez une nouvelle limite ou décochez la case pour la supprimer, puis enregistrez.",
       "menuItem": "Limite d’utilisation",
       "title": "Limite d’utilisation",
       "description": "Définissez le plafond de tokens pour {{name}} sur les 30 derniers jours calendaires. Illimité par défaut. Compte uniquement les tokens d’entrée et de sortie (hors cache), n’affecte pas votre propre usage et s’applique aussi aux appels repartagés par cette personne.",
