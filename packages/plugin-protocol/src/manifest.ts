@@ -172,6 +172,7 @@ export interface GhostAgentNeeds {
   targets?: boolean;
   delegation?: boolean;
   hiddenTasks?: boolean;
+  followTasks?: boolean;
   schedule?: boolean;
   observe?: boolean;
   companions?: boolean;
@@ -2695,6 +2696,9 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
     if (agentRaw.tasks !== undefined && typeof agentRaw.tasks !== 'boolean') {
       return { ok: false, reason: 'agent.tasks must be boolean' };
     }
+    if (agentRaw.followTasks !== undefined && typeof agentRaw.followTasks !== 'boolean') {
+      return { ok: false, reason: 'agent.followTasks must be boolean' };
+    }
     if (agentRaw.hiddenTasks !== undefined && typeof agentRaw.hiddenTasks !== 'boolean') {
       return { ok: false, reason: 'agent.hiddenTasks must be boolean' };
     }
@@ -2727,7 +2731,7 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
          !agentRaw.checkSources.every((v: unknown) => typeof v === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(v)) ||
          new Set(agentRaw.checkSources).size !== agentRaw.checkSources.length))
       return { ok: false, reason: 'agent.checkSources requires checks and 1–16 unique source names' };
-    if (agentRaw.background !== true && agentRaw.errand !== true && agentRaw.schedule !== true && agentRaw.tasks !== true && agentRaw.observe !== true && agentRaw.companions !== true && agentRaw.modelPreferences !== true && agentRaw.checks !== true && Object.keys(unknownDeclarationFields(agentRaw, ['background', 'errand', 'schedule', 'tasks', 'hiddenTasks', 'targets', 'delegation', 'observe', 'companions', 'modelPreferences', 'checks', 'checkSources'])).length === 0) {
+    if (agentRaw.background !== true && agentRaw.errand !== true && agentRaw.schedule !== true && agentRaw.tasks !== true && agentRaw.followTasks === undefined && agentRaw.observe !== true && agentRaw.companions !== true && agentRaw.modelPreferences !== true && agentRaw.checks !== true && Object.keys(unknownDeclarationFields(agentRaw, ['background', 'errand', 'schedule', 'tasks', 'hiddenTasks', 'followTasks', 'targets', 'delegation', 'observe', 'companions', 'modelPreferences', 'checks', 'checkSources'])).length === 0) {
       return {
         ok: false,
         reason:
@@ -2735,10 +2739,11 @@ function validateGhostManifestInput(value: unknown, preserveHistoricalParameterS
       };
     }
     agent = {
-      ...unknownDeclarationFields(agentRaw, ['background', 'errand', 'schedule', 'tasks', 'hiddenTasks', 'targets', 'delegation', 'observe', 'companions', 'modelPreferences', 'checks', 'checkSources']),
+      ...unknownDeclarationFields(agentRaw, ['background', 'errand', 'schedule', 'tasks', 'hiddenTasks', 'followTasks', 'targets', 'delegation', 'observe', 'companions', 'modelPreferences', 'checks', 'checkSources']),
       ...(agentRaw.background === true ? { background: true } : {}),
       ...(agentRaw.errand === true ? { errand: true } : {}),
       ...(agentRaw.tasks === true ? { tasks: true } : {}),
+      ...(agentRaw.followTasks !== undefined ? { followTasks: agentRaw.followTasks } : {}),
       ...(agentRaw.tasks === true && agentRaw.targets === true ? { targets: true } : {}),
       ...(agentRaw.tasks === true && agentRaw.targets === true && agentRaw.delegation === true ? { delegation: true } : {}),
       ...(agentRaw.tasks === true && agentRaw.hiddenTasks === true ? { hiddenTasks: true } : {}),

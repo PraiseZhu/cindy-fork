@@ -229,6 +229,7 @@ export interface GhostHostFeatureFlags {
   [GHOST_FEATURE_MODELS_PUBLIC_PRICES]: boolean;
   'models.byokPluginRelay'?: boolean;
   'tasks.hiddenTasks': boolean;
+  'tasks.followToolTasks'?: boolean;
   'tasks.pluginDefaultModel': boolean;
   'card.liveSlots': boolean;
   'card.taskArchive': boolean;

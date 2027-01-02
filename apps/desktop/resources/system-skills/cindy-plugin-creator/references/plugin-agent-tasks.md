@@ -1,5 +1,7 @@
 ## 4.11 发起 Agent 新回合(agent 能力)
 
+跟踪插件提交的外部任务见[插件任务跟踪](plugin-task-follow.md)，无需新建 Cindy 会话。
+
 新建与管理普通任务见独立章节 §4.11.3，可调用 `ghost_forge_guide({section:"4.11.3"})` 读取。
 
 `main.js` 可把文字作为**普通用户消息**交给 Cindy Agent，支持用户点卡片后让 Agent 继续。
