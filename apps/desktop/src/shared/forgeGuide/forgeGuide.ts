@@ -26,6 +26,7 @@ import settings from '../../../resources/system-skills/cindy-plugin-creator/refe
 import notifications from '../../../resources/system-skills/cindy-plugin-creator/references/plugin-notifications.md?raw';
 import filesAndLibrary from '../../../resources/system-skills/cindy-plugin-creator/references/plugin-files-and-library.md?raw';
 import agentTasks from '../../../resources/system-skills/cindy-plugin-creator/references/plugin-agent-tasks.md?raw';
+import taskFollow from '../../../resources/system-skills/cindy-plugin-creator/references/plugin-task-follow.md?raw';
 import hostTools from '../../../resources/system-skills/cindy-plugin-creator/references/plugin-host-tools.md?raw';
 import hostToolOperations from '../../../resources/system-skills/cindy-plugin-creator/references/plugin-host-tool-operations.md?raw';
 import queueControl from '../../../resources/system-skills/cindy-plugin-creator/references/plugin-queue-control.md?raw';
@@ -84,6 +85,7 @@ export const FORGE_GUIDE = [
   notifications,
   filesAndLibrary,
   agentTasks,
+  taskFollow,
   hostTools,
   hostToolOperations,
   queueControl,
