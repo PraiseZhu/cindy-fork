@@ -1420,6 +1420,7 @@ import { withSessionRouteLock } from '../localDb/sessionRouteLock.js';
 import { shouldUseMultibox } from '../worktree/multibox.js';
 import { isWorktreeCreationQueueBusy } from '../worktree/worktreeConcurrency.js';
 import {
+  canDiscardOrphanWorktreeForRow,
   createHandoffProvisioningService,
   WORKTREE_PROVISIONING_LOCK_ID,
   type HandoffProvisioningService,
@@ -9668,8 +9669,29 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
           onNameSelected,
         },
       ),
-    discardOrphanWorktree: async (sessionId) => {
-      await worktreeManager.removeWorktreeForSession(sessionId);
+    discardOrphanWorktree: async (sessionId, worktreePath, assertCurrent) => {
+      await worktreeManager.discardPrecreatedWorktree(sessionId, worktreePath, {
+        assertWriteAllowed: assertCurrent,
+        canRemove: async () => {
+          if (isAppSessionBoundaryPending()) return false;
+          try {
+            assertCurrent?.();
+            const [row] = await getDbClient()
+              .drizzle.select({
+                status: sessions.status,
+                workingDir: sessions.workingDir,
+                worktreePath: sessions.worktreePath,
+              })
+              .from(sessions)
+              .where(eq(sessions.id, sessionId))
+              .limit(1);
+            assertCurrent?.();
+            return canDiscardOrphanWorktreeForRow(row, worktreePath);
+          } catch {
+            return false;
+          }
+        },
+      });
     },
     isQueueBusy: async (baseRepo) =>
       isWorktreeCreationQueueBusy(baseRepo, await shouldUseMultibox(baseRepo, { purpose: 'create' })),
@@ -16421,6 +16443,31 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
           const deleted = await deleteUnsentSessionRow(sessionId, db).catch(() => undefined);
           if (deleted) params.onLocalSessionAllocationChanged?.(null);
         };
+        const removeOwnedWorktree = async (sessionId: string) => {
+          if (getCurrentDbClientSnapshot() !== creationOwner) return;
+          const assertCreationOwner = () => {
+            if (getCurrentDbClientSnapshot() !== creationOwner) {
+              throw new Error('worktree cleanup owner changed');
+            }
+          };
+          await worktreeManager
+            .removeWorktreeForSession(sessionId, {
+              preserveDirty: true,
+              assertWriteAllowed: assertCreationOwner,
+              canRemove: async () => {
+                if (getCurrentDbClientSnapshot() !== creationOwner) return false;
+                try {
+                  const currentDb = getDbClient();
+                  const unreferenced = Boolean(currentDb.readLocalWorktreeReferences)
+                    && !(await currentDb.readLocalWorktreeReferences!()).some((row) => row.id === sessionId);
+                  return unreferenced && getCurrentDbClientSnapshot() === creationOwner;
+                } catch {
+                  return false;
+                }
+              },
+            })
+            .catch(() => undefined);
+        };
         let inherited: SendToSessionCreateDefaults;
         if (dispatcherSessionId) {
           const meta = await maker.getSessionMeta(dispatcherSessionId).catch(() => null);
@@ -16724,6 +16771,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
               }
             }
             const clientId = createId();
+            let firstMessageCommitted = false;
             try {
               if (!inheritedAgentDeviceId && params.beforeLocalTaskDispatch) {
                 await params.beforeLocalTaskDispatch(provisionedSessionId);
@@ -16734,12 +16782,11 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
                 throw new Error('Created session metadata unavailable');
               }
               if (callerSignal?.aborted) {
-                if (provOutcome.state === 'provisioning') {
+                if (provOutcome.state === 'provisioning' && getCurrentDbClientSnapshot() === creationOwner) {
                   handoffProvisioningHolder.cancelProvisioning(provisionedSessionId);
-                } else {
-                  await worktreeManager.removeWorktreeForSession(provisionedSessionId).catch(() => undefined);
                 }
                 await rollbackNewTask(provisionedSessionId);
+                await removeOwnedWorktree(provisionedSessionId);
                 return cancelledResult();
               }
               if (provOutcome.state === 'provisioning') {
@@ -16759,6 +16806,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
                     ? { silent: true, quietArchiveOnSilentComplete: silentCreateArchive }
                     : {}),
                 });
+                firstMessageCommitted = true;
                 await awaitAgentInputQueueSnapshotPersistence(provisionedSessionId).catch(() => undefined);
                 if (params.silent === true) {
                   notifyAgentIslandUserPrompt(
@@ -16824,6 +16872,7 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
                   ? { silent: true, quietArchiveOnSilentComplete: silentCreateArchive }
                   : {}),
               });
+              firstMessageCommitted = true;
               if (params.silent === true) {
                 notifyAgentIslandUserPrompt(
                   { id: provisionedSessionId, agentKind: inherited.agentKind, workDir: targetMeta.workDir },
@@ -16874,8 +16923,12 @@ export function registerMakerIpc(maker: Maker, options: RegisterMakerIpcOptions)
                 ...(preparedModelGroup ? { modelGroup: preparedModelGroup.groupId } : {}),
               };
             } catch (provErr) {
-              if (provOutcome.state === 'provisioning') {
-                handoffProvisioningHolder.cancelProvisioning(provisionedSessionId);
+              if (!firstMessageCommitted) {
+                if (provOutcome.state === 'provisioning' && getCurrentDbClientSnapshot() === creationOwner) {
+                  handoffProvisioningHolder.cancelProvisioning(provisionedSessionId);
+                }
+                await rollbackNewTask(provisionedSessionId);
+                await removeOwnedWorktree(provisionedSessionId);
               }
               throw provErr;
             }
