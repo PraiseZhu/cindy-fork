@@ -86,6 +86,8 @@ export type GhostManifest = {
   };
   /** Optional GitHub.com owner/repository for local plugin updates. */
   githubRelease?: string;
+  /** Lets a locally installed plugin ask Cindy to install a newer stable release from githubRelease. */
+  selfUpdate?: true;
   slots?: never;
   /** card 能力；v3 空对象表示仅渲染、无外链。
    * externalLinks: true 时卡片内可声明 data-ghost-link,点击经宿主直接在系统浏览器打开。 */
@@ -189,7 +191,6 @@ export type GhostAgentNeeds = {
   delegation?: false | true;
   /** 后台隐藏任务;必须与 `tasks: true` 同时声明。 */
   hiddenTasks?: false | true;
-  followTasks?: false | true;
   schedule?: false | true;
   /** 只读查看项目任务的列表与状态并打开任务;不含任务内容,需独立批准。 */
   observe?: false | true;

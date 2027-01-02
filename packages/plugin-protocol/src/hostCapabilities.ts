@@ -235,6 +235,7 @@ export interface GhostHostFeatureFlags {
   'card.taskArchive': boolean;
   'card.copyLink': boolean;
   'card.taskPr'?: boolean;
+  'plugin.selfUpdate'?: boolean;
 }
 
 export interface GhostHostCatalogServiceEntry {
@@ -315,6 +316,7 @@ export function buildGhostHostCapabilities(
       'card.taskArchive': input.features['card.taskArchive'] === true,
       'card.copyLink': input.features['card.copyLink'] === true,
       'card.taskPr': input.hostKind === 'desktop' && input.surfaces.card === true && input.features['card.taskPr'] === true,
+      'plugin.selfUpdate': input.hostKind === 'desktop' && input.features['plugin.selfUpdate'] === true,
     },
     hostTools,
   };

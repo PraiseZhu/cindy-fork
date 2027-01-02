@@ -543,6 +543,10 @@
       "description": "Optional GitHub.com owner/repository for local plugin updates.",
       "type": "string"
     },
+    "selfUpdate": {
+      "description": "Lets a locally installed plugin ask Cindy to install a newer stable release from githubRelease.",
+      "const": true
+    },
     "slots": false,
     "card": {
       "description": "card 能力；v3 空对象表示仅渲染、无外链。\nexternalLinks: true 时卡片内可声明 data-ghost-link,点击经宿主直接在系统浏览器打开。",
@@ -879,16 +883,6 @@
         },
         "hiddenTasks": {
           "description": "后台隐藏任务;必须与 `tasks: true` 同时声明。",
-          "anyOf": [
-            {
-              "const": false
-            },
-            {
-              "const": true
-            }
-          ]
-        },
-        "followTasks": {
           "anyOf": [
             {
               "const": false
@@ -3177,6 +3171,18 @@
       "then": {
         "required": [
           "settingsHtml"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "selfUpdate"
+        ]
+      },
+      "then": {
+        "required": [
+          "githubRelease"
         ]
       }
     },
